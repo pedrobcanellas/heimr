@@ -426,7 +426,7 @@ function render(){
  $('#save-state').textContent=blocked?'Storage unavailable':temporary?'Temporary session':storageConflict?'Reload to save':legacyMode?'Limited storage':'';
  const content=$('#content');
  const markup=(blocked?`<div class="error-banner" role="alert">${escape(loadError)}</div>`:temporary?'<div class="error-banner" role="status">Browser storage is blocked. Changes last only until this page closes. Export your workspace to keep them.</div>':'')+(w?renderWorld(w):renderHome());
- if(tabChanged && !blocked && !temporary && content.querySelector('.view-body')){
+ if(tabChanged && !blocked && content.querySelector('.view-body')){
    const scratch=document.createElement('div');scratch.innerHTML=markup;
    const oldTabs=content.querySelector('.tabs');
    for(const b of oldTabs.querySelectorAll('button')){const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}

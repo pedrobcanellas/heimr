@@ -21,7 +21,7 @@ with sync_playwright() as p:
   if mode=='blocked':assert f.locator('#save-state').inner_text()=='Temporary session'
   click('[data-action=edit-world]');f.locator('[name=name]').fill('riot');f.locator('[name=name]').press('Enter');close('#editor');assert f.locator('#content h1').inner_text()=='riot'
   click('[data-tab=context]');click('[data-action=new-entry]');f.locator('[name=title]').fill('Context');f.locator('[name=body]').fill('Description');click('#edit-form [type=submit]');close('#editor');assert 'Context' in f.locator('.entry-body h3').inner_text()
-  click('[data-tab=canvas]');click('[data-action=new-node]');f.locator('#extra-fields [name=title]').fill('Frontend');click('#extra-submit');close('#extra-editor');assert f.locator('.canvas-node').count()==1
-  click('[data-tab=profiles]');click('[data-action=new-profile]');click('[data-action=save-profile]');f.locator('#extra-fields [name=name]').fill('Profile');click('#extra-submit');close('#extra-editor');assert 'Profile' in f.locator('.view-body').inner_text()
+  f.locator('.tabs').evaluate('(e)=>{window.__testTabs=e}');click('[data-tab=canvas]');assert f.locator('.tabs').evaluate('(e)=>e===window.__testTabs');click('[data-action=new-node]');f.locator('#extra-fields [name=title]').fill('Frontend');click('#extra-submit');close('#extra-editor');assert f.locator('.canvas-node').count()==1
+  f.locator('.tabs').evaluate('(e)=>{window.__testTabs=e}');click('[data-tab=profiles]');assert f.locator('.tabs').evaluate('(e)=>e===window.__testTabs');click('[data-action=new-profile]');click('[data-action=save-profile]');f.locator('#extra-fields [name=name]').fill('Profile');click('#extra-submit');close('#extra-editor');assert 'Profile' in f.locator('.view-body').inner_text()
   assert not errors,errors;print(mode, 'create/edit/keyboard/context/canvas/profile passed');page.close()
  b.close()
