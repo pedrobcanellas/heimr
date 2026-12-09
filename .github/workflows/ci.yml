@@ -17,9 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.51.0
+      - run: python -m pip install playwright==1.58.0
       - run: python -m playwright install --with-deps chromium
       - run: |
           for test in save motion welcome about audit-restricted audit indexeddb accessibility; do
+            echo "::group::Browser suite: $test"
             python "tests/$test-browser.py" || exit 1
+            echo "::endgroup::"
           done
