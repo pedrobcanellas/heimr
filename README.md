@@ -47,7 +47,7 @@ npm run build:site
 Optional browser tests:
 
 ```sh
-python -m pip install playwright==1.51.0
+python -m pip install playwright==1.58.0
 python -m playwright install chromium
 python tests/save-browser.py
 python tests/indexeddb-browser.py
@@ -58,4 +58,4 @@ Set `CHROMIUM_PATH` to use a system Chromium. See [release verification](docs/re
 
 ## Release status
 
-1.0.0-rc.8 — release candidate. The native storage and public network tests still require an ordinary browser. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). Public deployment, commercial name clearance and license approval are not yet established. [Proposed MIT license](docs/LICENSE-PROPOSED.md).
+1.0.0-rc.8 — release candidate. The native storage and public network tests still require an ordinary browser. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). Public deployment and commercial name clearance remain pending. The source code is available under the [MIT license](LICENSE).
