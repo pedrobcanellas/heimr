@@ -20,6 +20,7 @@ Open http://localhost:4173. Alternatively open `heimr.html` directly; browser pr
 
 - **Worlds:** separate project workspaces with status, stack and description.
 - **Context and decisions:** reusable knowledge and rationale, with pointer and keyboard reordering.
+- **Project memory:** manually record progress, resolved problems and next steps; search records and explicitly include selected entries in exports and saved profiles.
 - **Profiles:** saved selections for different development tasks; review and export Markdown or JSON, or copy to another tool.
 - **Canvas:** arrange components and connections with pointer or keyboard.
 - **Repository:** link public GitHub repositories, refresh metadata, scan a bounded snapshot of file paths at a pinned commit, filter documentation/configuration/manifests, and save a reviewed structure summary to Context. Individual UTF-8 files up to 12 KB can be explicitly imported from the scanned commit, reviewed in the context editor, and saved locally; no automatic content downloads or AI requests.
@@ -53,6 +54,7 @@ python tests/save-browser.py
 python tests/indexeddb-browser.py
 python tests/accessibility-browser.py
 python tests/repository-browser.py
+python tests/memory-browser.py
 ```
 
 Set `CHROMIUM_PATH` to use a system Chromium. See [release verification](docs/release-verification.md) and [contributing](CONTRIBUTING.md).
