@@ -22,7 +22,7 @@ Open http://localhost:4173. Alternatively open `heimr.html` directly; browser pr
 - **Context and decisions:** reusable knowledge and rationale, with pointer and keyboard reordering.
 - **Profiles:** saved selections for different development tasks; review and export Markdown or JSON, or copy to another tool.
 - **Canvas:** arrange components and connections with pointer or keyboard.
-- **Repository:** link public GitHub repositories, refresh metadata, scan a bounded snapshot of file paths at a pinned commit, filter documentation/configuration/manifests, and save a reviewed structure summary to Context. No file contents are imported.
+- **Repository:** link public GitHub repositories, refresh metadata, scan a bounded snapshot of file paths at a pinned commit, filter documentation/configuration/manifests, and save a reviewed structure summary to Context. Individual UTF-8 files up to 12 KB can be explicitly imported from the scanned commit, reviewed in the context editor, and saved locally; no automatic content downloads or AI requests.
 - **Backup:** export and restore validated JSON files (up to 5 MiB).
 - **Experience:** light/dark mode, global search (Ctrl/Cmd+K), full introduction, About dialog and reduced-motion support.
 

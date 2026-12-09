@@ -34,3 +34,19 @@ test('classifies manifests and docs and generates bounded honest context',async(
  assert.equal(repositoryFileKind('package.json'),'Dependency manifest');assert.equal(repositoryFileKind('.github/workflows/ci.yml'),'Configuration');assert.equal(repositoryFileKind('docs/README.md'),'Documentation');assert.equal(repositoryFileKind('src/app.js'),'File');
  const paths=Array.from({length:80},(_,i)=>`${'"'.repeat(480)}${i}/README.md`);const structure=await fetchRepositoryStructure(repo,scanMock(paths));const text=repositoryStructureContext({...repo,structure});assert.ok(text.length<20000);assert.ok(text.includes(revision));assert.ok(text.includes('Contents, dependencies and relationships have not been verified'));assert.ok(text.includes('omitted'));
 });
+
+import {fetchRepositoryFile,repositoryFileContext} from '../src/workspace.mjs';
+test('file import pins revision, validates selection and preserves UTF-8 text',async()=>{
+ const path='docs/Guide #1.md',content='Olá <script>test</script>',bytes=new TextEncoder().encode(content);
+ const r={...repo,structure:await fetchRepositoryStructure(repo,scanMock([path]))};
+ const file=await fetchRepositoryFile(r,path,async(url,opts)=>{
+  assert.equal(url,'https://api.github.com/repos/owner/repo/contents/docs/Guide%20%231.md?ref='+revision);assert.equal(opts.credentials,'omit');
+  return {ok:true,json:async()=>({type:'file',path,size:bytes.length,encoding:'base64',content:Buffer.from(bytes).toString('base64')})};
+ });assert.equal(file.content,content);assert.ok(repositoryFileContext(file).includes('untrusted repository content'));assert.ok(repositoryFileContext(file).includes(content));
+ await assert.rejects(()=>fetchRepositoryFile(r,'missing.js',()=>assert.fail('unexpected fetch')));
+});
+test('file import rejects binary, oversized, mismatched and malformed responses',async()=>{
+ const path='README.md',r={...repo,structure:await fetchRepositoryStructure(repo,scanMock([path]))};
+ const base={type:'file',path,size:1,encoding:'base64',content:'YQ=='};
+ for(const override of [{size:12001},{path:'other'},{type:'dir'},{size:2},{content:'!bad'},{content:'/w=='},{content:'AA=='},{encoding:'none'}])await assert.rejects(()=>fetchRepositoryFile(r,path,async()=>({ok:true,json:async()=>({...base,...override})})));
+});

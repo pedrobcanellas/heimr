@@ -1,6 +1,6 @@
 """Public GitHub scan and context capture with deterministic mocked API responses."""
 from pathlib import Path
-import os, json
+import os, json, base64
 from playwright.sync_api import sync_playwright, expect
 html=(Path(__file__).resolve().parents[1]/'heimr.html').read_text()
 sha='a'*40; tree='b'*40
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def api(r):
         calls.append(r.request.url)
         url=r.request.url
-        payload={'sha':sha,'commit':{'tree':{'sha':tree}}} if '/commits/' in url else {'truncated':False,'tree':[{'type':'blob','path':x} for x in paths]} if '/git/trees/' in url else data
+        payload={'type':'file','path':'package.json','size':2,'encoding':'base64','content':base64.b64encode(b'{}').decode()} if '/contents/' in url else {'sha':sha,'commit':{'tree':{'sha':tree}}} if '/commits/' in url else {'truncated':False,'tree':[{'type':'blob','path':x} for x in paths]} if '/git/trees/' in url else data
         r.fulfill(status=200,headers={'access-control-allow-origin':'*'},content_type='application/json',body=json.dumps(payload))
     c.route('https://api.github.com/repos/**',api)
     page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto('http://heimr.test/')
@@ -26,5 +26,6 @@ with sync_playwright() as p:
     page.locator('[data-action=repo-to-context]').click()
     assert sha in page.locator('#fields [name=body]').input_value();page.locator('#edit-form [type=submit]').click();expect(page.locator('#editor')).to_be_hidden();expect(page.locator('.entry-body h3')).to_have_text('Repository structure')
     page.reload();page.locator('.intro-actions [data-action=welcome-skip]').click();page.locator('#world-nav button').click();page.locator('[data-tab=repository]').click();expect(page.locator('#repo-file-count')).to_have_text('5 matches')
-    assert len(calls)==3,calls;assert not errors,errors
+    page.locator('#repo-file-filter').fill('package.json');page.locator('[data-action=repo-file-context]').click();expect(page.locator('#editor')).to_be_visible();assert 'untrusted repository content' in page.locator('#fields [name=body]').input_value();assert '{}' in page.locator('#fields [name=body]').input_value();page.locator('#edit-form [type=submit]').click();expect(page.locator('#editor')).to_be_hidden();expect(page.locator('.entry-body h3').first).to_have_text('File: package.json')
+    assert len(calls)==4,calls;assert not errors,errors
     print('Repository scan, filtering, safe rendering, context capture and reload: passed');b.close()
