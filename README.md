@@ -22,7 +22,7 @@ Open http://localhost:4173. Alternatively open `heimr.html` directly; browser pr
 - **Context and decisions:** reusable knowledge and rationale, with pointer and keyboard reordering.
 - **Profiles:** saved selections for different development tasks; review and export Markdown or JSON, or copy to another tool.
 - **Canvas:** arrange components and connections with pointer or keyboard.
-- **Repository:** link public GitHub repositories and refresh metadata.
+- **Repository:** link public GitHub repositories, refresh metadata, scan a bounded snapshot of file paths at a pinned commit, filter documentation/configuration/manifests, and save a reviewed structure summary to Context. No file contents are imported.
 - **Backup:** export and restore validated JSON files (up to 5 MiB).
 - **Experience:** light/dark mode, global search (Ctrl/Cmd+K), full introduction, About dialog and reduced-motion support.
 
@@ -52,10 +52,11 @@ python -m playwright install chromium
 python tests/save-browser.py
 python tests/indexeddb-browser.py
 python tests/accessibility-browser.py
+python tests/repository-browser.py
 ```
 
 Set `CHROMIUM_PATH` to use a system Chromium. See [release verification](docs/release-verification.md) and [contributing](CONTRIBUTING.md).
 
 ## Release status
 
-1.0.0-rc.8 — release candidate. The native storage and public network tests still require an ordinary browser. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). Public deployment and commercial name clearance remain pending. The source code is available under the [MIT license](LICENSE).
+1.0.0-rc.8 — release candidate. The native storage and public network tests still require an ordinary browser. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). The public beta is hosted at https://pedrobcanellas.github.io/heimr/. Commercial name clearance remains pending. The source code is available under the [MIT license](LICENSE).
