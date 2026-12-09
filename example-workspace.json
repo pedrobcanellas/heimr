@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "worlds": [
+    {
+      "id": "ffbafef9bbe082b5aed8fb664b2d5b26",
+      "name": "Heimr",
+      "summary": "Example project for exploring Heimr. Local-first workspace for software creation.",
+      "stack": "JavaScript, CSS",
+      "status": "Planning",
+      "createdAt": "2026-12-08T15:13:34.146Z",
+      "updatedAt": "2026-12-08T15:13:44.343Z",
+      "context": [
+        {
+          "id": "afcdb4702683a1c0874083510040d747",
+          "title": "Interface standards",
+          "body": "Keep navigation clear. Avoid decorative labels.",
+          "createdAt": "2026-12-08T15:13:35.594Z",
+          "updatedAt": "2026-12-08T15:13:35.594Z"
+        }
+      ],
+      "decisions": [
+        {
+          "id": "ad9c97e56901c3edd7cdbeb420f38afe",
+          "title": "Local-first storage",
+          "body": "Store workspace data in browser storage.",
+          "createdAt": "2026-12-08T15:13:36.693Z",
+          "updatedAt": "2026-12-08T15:13:36.693Z"
+        }
+      ],
+      "profiles": [
+        {
+          "id": "2e701138d444e596e1f86fa63d7ebf96",
+          "createdAt": "2026-12-08T15:13:38.146Z",
+          "updatedAt": "2026-12-08T15:13:38.146Z",
+          "name": "Frontend",
+          "includeOverview": true,
+          "contextIds": [
+            "afcdb4702683a1c0874083510040d747"
+          ],
+          "decisionIds": [
+            "ad9c97e56901c3edd7cdbeb420f38afe"
+          ],
+          "task": "Review the UI",
+          "format": "markdown"
+        }
+      ],
+      "repository": null,
+      "graph": {
+        "nodes": [
+          {
+            "id": "c2329e0feb885b6bc699102afe3319ee",
+            "createdAt": "2026-12-08T15:13:40.428Z",
+            "updatedAt": "2026-12-08T15:13:40.428Z",
+            "title": "Workspace",
+            "detail": "Worlds, context and decisions",
+            "kind": "Interface",
+            "x": 40,
+            "y": 175
+          },
+          {
+            "id": "fde9020e1299757cc770399c46146035",
+            "createdAt": "2026-12-08T15:13:41.160Z",
+            "updatedAt": "2026-12-08T15:13:41.160Z",
+            "title": "Context engine",
+            "detail": "Compose reusable packets",
+            "kind": "Service",
+            "x": 300,
+            "y": 40
+          },
+          {
+            "id": "027e9eef474cd9a553e6950c0af0db9a",
+            "createdAt": "2026-12-08T15:13:41.877Z",
+            "updatedAt": "2026-12-08T15:13:41.877Z",
+            "title": "Local storage",
+            "detail": "Persist workspace state",
+            "kind": "Data",
+            "x": 565,
+            "y": 175
+          }
+        ],
+        "edges": [
+          {
+            "id": "88977a706a5c3115ad7ef3244555d3f9",
+            "createdAt": "2026-12-08T15:13:42.596Z",
+            "updatedAt": "2026-12-08T15:13:42.596Z",
+            "from": "c2329e0feb885b6bc699102afe3319ee",
+            "to": "fde9020e1299757cc770399c46146035",
+            "label": "Compose"
+          }
+        ]
+      }
+    }
+  ]
+}
