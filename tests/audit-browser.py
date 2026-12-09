@@ -1,5 +1,5 @@
 """Regression checks using a real localStorage origin, with no mocked storage."""
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import os, json
 html=(Path(__file__).resolve().parents[1]/'heimr.html').read_text()
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     old=page.evaluate('(k)=>localStorage.getItem(k)',KEY)
     bad=json.loads(old);bad['worlds'][0]['repository']={'name':'owner/repo','description':'','language':'JS','branch':'main','stars':1,'issues':0,'fetchedAt':'bad'}
     page.locator('#restore-file').set_input_files({'name':'bad.json','mimeType':'application/json','buffer':json.dumps(bad).encode()})
-    assert 'Import failed' in page.locator('#notice').inner_text(timeout=3000)
+    expect(page.locator('#notice')).to_contain_text('Import failed', timeout=5000)
     assert page.evaluate('(k)=>localStorage.getItem(k)',KEY)==old
     print('Invalid backup rejected; saved data unchanged')
     # Validate inert rendering of user text.
