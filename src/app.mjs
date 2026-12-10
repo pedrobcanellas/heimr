@@ -1,6 +1,6 @@
 import {openDatabase, initializeDatabase, saveDatabase, CONFLICT} from './storage.mjs';
 import {fetchRepository,fetchRepositoryStructure,repositoryFileKind,repositoryStructureContext,fetchRepositoryFile,repositoryFileContext} from './workspace.mjs';
-import {composeContext} from './context.mjs';
+import {composeContext,contextEntryMatches,contextSize} from './context.mjs';
 import {STATUSES, EMPTY, change, parseState, search} from './model.mjs';
 import {motionDuration, playMotion, enterView, showLayer, closeLayer, installLayerEvents, createReorderController} from './motion.mjs';
 const $=s=>document.querySelector(s);
@@ -86,6 +86,7 @@ let exportSnapshot=null;
 function openContextExport(profileId=''){
   const w=world();if(!w||document.querySelector('dialog[open]'))return;
   exportSnapshot=structuredClone(w);
+  $('#export-search').value='';$('#export-selected-only').checked=false;$('#export-budget').value='0';
   const section=(kind,label)=>`<fieldset class="export-group"><legend>${label}</legend>${w[kind].length?`<label class="export-check export-all"><input type="checkbox" data-select-all="${kind}" checked> All ${label.toLowerCase()}</label>${w[kind].map(e=>`<label class="export-check export-item"><input type="checkbox" data-export-kind="${kind}" value="${escape(e.id)}" checked><span>${escape(e.title)}</span></label>`).join('')}`:'<span class="muted export-empty">No entries</span>'}</fieldset>`;
   $('#export-selection').innerHTML=`<label class="export-check export-overview"><input id="export-overview" type="checkbox" checked> Overview</label>${section('context','Context')}${section('decisions','Decisions')}${section('memory','Project memory')}`;
   $('#export-profile').innerHTML='<option value="">Custom</option>'+w.profiles.map(p=>`<option value="${escape(p.id)}">${escape(p.name)}</option>`).join('');$('#export-profile').value=profileId;applyProfile();showLayer($('#context-export'));
@@ -95,10 +96,37 @@ function updateContextExport(){
   const selected=kind=>[...document.querySelectorAll(`[data-export-kind="${kind}"]:checked`)].map(e=>e.value);
   const format=$('#export-format').value;
   const output=composeContext(exportSnapshot,{includeOverview:$('#export-overview').checked,contextIds:selected('context'),decisionIds:selected('decisions'),memoryIds:selected('memory'),task:$('#export-task').value,format});
-  $('#export-preview').value=output;$('#export-count').textContent=`${Array.from(output).length.toLocaleString('en')} characters`;$('#export-feedback').textContent='';
+  $('#export-preview').value=output;$('#export-feedback').textContent='';
+  updateExportBudget();filterExportSelection();
 }
 $('#export-selection').addEventListener('change',e=>{
   const kind=e.target.dataset.selectAll||e.target.dataset.exportKind;if(kind){const entries=[...document.querySelectorAll(`[data-export-kind="${kind}"]`)];const all=document.querySelector(`[data-select-all="${kind}"]`);if(e.target===all)entries.forEach(x=>x.checked=all.checked);else{const count=entries.filter(x=>x.checked).length;all.checked=count===entries.length;all.indeterminate=count>0&&count<entries.length;}}updateContextExport();
+});
+function updateExportBudget(){
+  const budget=Number($('#export-budget').value),size=contextSize($('#export-preview').value,budget),fmt=n=>n.toLocaleString('en');
+  $('#export-count').textContent=fmt(size.characters)+' characters · '+fmt(size.bytes)+' bytes';
+  const status=$('#export-budget-status');status.classList.toggle('over-budget',size.overBy>0);
+  status.textContent=size.overBy?fmt(size.overBy)+' characters over budget. Nothing has been removed.':budget?fmt(budget-size.characters)+' characters remaining. Not a token count.':'Character counts are not model token counts.';
+}
+function filterExportSelection(){
+  if(!exportSnapshot)return;
+  const term=$('#export-search').value,only=$('#export-selected-only').checked;
+  let visible=0,selected=0,total=0;
+  const maps=Object.fromEntries(['context','decisions','memory'].map(kind=>[kind,new Map((exportSnapshot[kind]??[]).map(e=>[e.id,e]))]));
+  for(const el of $('#export-selection').querySelectorAll('[data-export-kind]')){
+    const entry=maps[el.dataset.exportKind].get(el.value);
+    const show=(!only||el.checked)&&!!entry&&contextEntryMatches(entry,term);
+    el.closest('label').hidden=!show;total++;if(show)visible++;if(el.checked)selected++;
+  }
+  $('#export-selection-status').textContent=selected+' of '+total+' entries selected · '+visible+' visible. Filters do not change selection.';
+}
+$('#export-search').addEventListener('input',filterExportSelection);
+$('#export-selected-only').addEventListener('change',filterExportSelection);
+$('#export-budget').addEventListener('change',updateExportBudget);
+$('#export-clear').addEventListener('click',()=>{
+  $('#export-overview').checked=false;
+  for(const el of $('#export-selection').querySelectorAll('[data-export-kind], [data-select-all]')){el.checked=false;el.indeterminate=false;}
+  updateContextExport();
 });
 $('#export-task').addEventListener('input',updateContextExport);$('#export-format').addEventListener('change',updateContextExport);
 async function copyContext(){const preview=$('#export-preview'),output=preview.value;try{await navigator.clipboard.writeText(output);if(preview.value===output&&$('#context-export').open)$('#export-feedback').textContent='Copied';}catch{if(!$('#context-export').open)return;preview.focus();preview.select();$('#export-feedback').textContent='Press Ctrl/Cmd+C to copy';}}

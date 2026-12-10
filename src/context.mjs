@@ -23,3 +23,15 @@ export function composeContext(world, options) {
   if(packet.task)sections.push(`## Current task\n\n${packet.task}`);
   return sections.join('\n\n')+'\n';
 }
+
+/** Search only local project entries; never alters the selection. */
+export function contextEntryMatches(entry, query) {
+  const term=query.trim().toLowerCase();
+  return !term || entry.title.toLowerCase().includes(term) || entry.body.toLowerCase().includes(term);
+}
+/** Exact Unicode character and UTF-8 byte counts, not model-specific token counts. */
+export function contextSize(text, budget=0) {
+  if(typeof text!=='string'||!Number.isSafeInteger(budget)||budget<0)throw Error('Invalid context budget.');
+  let characters=0;for(const _ of text)characters++;
+  return {characters,bytes:new TextEncoder().encode(text).length,overBy:budget?Math.max(0,characters-budget):0};
+}

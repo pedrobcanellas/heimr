@@ -10,3 +10,26 @@ test('empty optional content and unchecked overview are omitted',()=>{const opts
 test('reject invalid or foreign selection and options',()=>{for(const bad of [{contextIds:['x']},{contextIds:['a','a']},{decisionIds:['a']},{format:'xml'},{task:'a'.repeat(4001)},{includeOverview:'true'}])assert.throws(()=>composeContext(world,{...options,...bad}));});
 test('composition never mutates the world',()=>{const before=structuredClone(world);composeContext(world,options);assert.deepEqual(world,before);});
 test('heading control characters are escaped and raw body preserved',()=>{const value=composeContext({...world,name:'Name #\nSecond',context:[{id:'a',title:'Title *',body:'```js\nconst a=1;\n```'}]},{...options,decisionIds:[]});assert.ok(value.startsWith('# Name \\# Second'));assert.ok(value.includes('### Title \\*'));assert.ok(value.includes('```js\nconst a=1;\n```'));});
+
+import {contextEntryMatches,contextSize} from '../src/context.mjs';
+test('context search matches titles and bodies, without changing entries',()=>{
+ const entry={title:'Build pipeline',body:'Uses IndexedDB'};
+ const before=structuredClone(entry);
+ assert.equal(contextEntryMatches(entry,' PIPELINE '),true);
+ assert.equal(contextEntryMatches(entry,'indexeddb'),true);
+ assert.equal(contextEntryMatches(entry,'unrelated'),false);
+ assert.equal(contextEntryMatches(entry,' '),true);
+ assert.deepEqual(entry,before);
+});
+test('context budget uses exact Unicode character and UTF-8 byte counts',()=>{
+ assert.deepEqual(contextSize('Aé🙂',2),{characters:3,bytes:7,overBy:1});
+ assert.deepEqual(contextSize('Aé🙂',0),{characters:3,bytes:7,overBy:0});
+ assert.deepEqual(contextSize('',4000),{characters:0,bytes:0,overBy:0});
+ for(const budget of [-1,NaN,1.2,'4000'])assert.throws(()=>contextSize('a',budget));
+});
+test('advisory budget does not truncate selected context',()=>{
+ const output=composeContext(world,options);
+ assert.ok(contextSize(output,1).overBy>0);
+ assert.ok(output.includes('Modules'));
+ assert.equal(composeContext(world,options),output);
+});
