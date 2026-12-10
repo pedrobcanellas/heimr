@@ -99,3 +99,14 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain;scrollbar-widt
 .repo-panel{max-width:820px}.repo-panel>p{margin:8px 0 16px}.repo-details{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px;border-block:1px solid var(--border);padding:12px 0}.repo-details .detail{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;padding:0;min-width:0}.repo-details .detail span{overflow-wrap:anywhere}.repo-details .detail span:first-child{font-size:12px;color:var(--muted)}.repo-details .detail span:last-child{font-weight:500;color:var(--text)}.repo-structure{margin-top:18px;padding-top:18px}@media(max-width:700px){.repo-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .repo-files li>a{flex:1}.repo-files .repo-import{min-height:28px;padding:3px 9px;font-size:11px;flex:none}.repo-files li>span{margin-left:auto}@media(max-width:560px){.repo-files li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.repo-files li>a{grid-column:1/-1}.repo-files li>span{margin-left:0}.repo-files .repo-import{justify-self:end}}
+
+/* Context builder: selection filters and advisory size budget. */
+#context-export{width:min(920px,calc(100% - 32px))}
+.export-selection-tools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.export-selection-tools .export-check{padding-left:0}.export-selection-tools .quiet{font-size:12px}
+#export-selection-status,#export-budget-status{font-size:12px;margin:4px 0 0;line-height:1.5}
+.export-item[hidden]{display:none}
+.export-budget{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;border-top:1px solid var(--border);padding-top:12px;margin-top:5px}
+#export-budget-status.over-budget{color:var(--danger)}
+
+.folder-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.export-destinations{font-size:12px;border-top:1px solid var(--border);padding-top:12px;line-height:1.6}.export-destinations .actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}.export-destinations a{color:var(--accent)}.export-destinations a:hover{text-decoration:underline}

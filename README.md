@@ -21,8 +21,9 @@ Open http://localhost:4173. Alternatively open `heimr.html` directly; browser pr
 - **Worlds:** separate project workspaces with status, stack and description.
 - **Context and decisions:** reusable knowledge and rationale, with pointer and keyboard reordering.
 - **Project memory:** manually record progress, resolved problems and next steps; search records and explicitly include selected entries in exports and saved profiles.
-- **Profiles:** saved selections for different development tasks; review and export Markdown or JSON, or copy to another tool.
-- **Canvas:** arrange components and connections with pointer or keyboard.
+- **Context builder and profiles:** search titles and content, filter selected entries, clear selections, and review exact character/UTF-8 byte counts with an optional advisory character budget. Save reusable selections and export Markdown or JSON. Filtering and budget warnings never remove content from the export.
+- **Canvas:** arrange components and connections with pointer or keyboard; review folder-based suggestions from a repository scan. Relationships are never inferred automatically.
+- **Session handoff:** record completed work, open issues, next steps and verification; prepare a selected memory packet for the next AI session. Architecture and repository metadata are optional export sections, and destination links do not send data automatically.
 - **Repository:** link public GitHub repositories, refresh metadata, scan a bounded snapshot of file paths at a pinned commit, filter documentation/configuration/manifests, and save a reviewed structure summary to Context. Individual UTF-8 files up to 12 KB can be explicitly imported from the scanned commit, reviewed in the context editor, and saved locally; no automatic content downloads or AI requests.
 - **Backup:** export and restore validated JSON files (up to 5 MiB).
 - **Experience:** light/dark mode, global search (Ctrl/Cmd+K), full introduction, About dialog and reduced-motion support.
@@ -55,10 +56,12 @@ python tests/indexeddb-browser.py
 python tests/accessibility-browser.py
 python tests/repository-browser.py
 python tests/memory-browser.py
+python tests/context-builder-browser.py
+python tests/handoff-browser.py
 ```
 
 Set `CHROMIUM_PATH` to use a system Chromium. See [release verification](docs/release-verification.md) and [contributing](CONTRIBUTING.md).
 
 ## Release status
 
-1.0.0-rc.8 — release candidate. The native storage and public network tests still require an ordinary browser. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). The public beta is hosted at https://pedrobcanellas.github.io/heimr/. Commercial name clearance remains pending. The source code is available under the [MIT license](LICENSE).
+2.0.0-beta.1 — release candidate. Live GitHub API integration and final site review remain manual checks. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). The public beta is hosted at https://pedrobcanellas.github.io/heimr/. Commercial name clearance remains pending. The source code is available under the [MIT license](LICENSE).
