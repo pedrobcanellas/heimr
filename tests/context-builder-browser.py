@@ -10,7 +10,7 @@ with sync_playwright() as p:
     page.locator('.intro-actions [data-action=welcome-start]').click()
     page.locator('#fields [name=name]').fill('Builder test')
     page.locator('#edit-form [type=submit]').click();expect(page.locator('#editor')).to_be_hidden()
-    page.locator('[data-tab=context]').click()
+    page.locator('.tabs [data-tab=context]').click()
     for title,body in [('Architecture','IndexedDB notes'),('Private note','x'*5000)]:
         page.locator('[data-action=new-entry]').click()
         page.locator('#fields [name=title]').fill(title);page.locator('#fields [name=body]').fill(body)
