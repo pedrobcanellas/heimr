@@ -108,3 +108,5 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain;scrollbar-widt
 .export-item[hidden]{display:none}
 .export-budget{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;border-top:1px solid var(--border);padding-top:12px;margin-top:5px}
 #export-budget-status.over-budget{color:var(--danger)}
+
+.folder-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.export-destinations{font-size:12px;border-top:1px solid var(--border);padding-top:12px;line-height:1.6}.export-destinations .actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}.export-destinations a{color:var(--accent)}.export-destinations a:hover{text-decoration:underline}

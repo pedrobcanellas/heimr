@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0-beta.1 (release candidate)
+
+- Searchable repository paths, explicit source file capture at pinned revisions, and project memory.
+- Searchable context selection, exact character/byte counts, and advisory budgets without truncation.
+- Structured session handoff; optional architecture and repository metadata in exports and profiles.
+- Reviewable folder-based canvas suggestions; links to external AI tools with manual transfer only.
+- No backend, automatic AI calls, or dependency graph analysis.
+
 ## 1.0.0-rc.8
 
 - Add transactional IndexedDB storage and one-time migration from LocalStorage; retain the legacy snapshot.

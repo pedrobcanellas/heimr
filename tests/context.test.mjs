@@ -33,3 +33,25 @@ test('advisory budget does not truncate selected context',()=>{
  assert.ok(output.includes('Modules'));
  assert.equal(composeContext(world,options),output);
 });
+
+import {handoffBody} from '../src/context.mjs';
+import {repositoryFolderSuggestions} from '../src/workspace.mjs';
+test('handoff requires progress and next steps, excludes empty optional fields',()=>{
+ const fields={progress:'Built UI',blockers:'',next:'Test UI',verification:'Unit checks passed'};
+ assert.equal(handoffBody(fields),'## Completed / progress\nBuilt UI\n\n## Next steps\nTest UI\n\n## Verification\nUnit checks passed');
+ assert.throws(()=>handoffBody({...fields,next:' '}));assert.throws(()=>handoffBody({...fields,progress:'x'.repeat(4501)}));
+});
+test('architecture and repository export are explicit and use packet-local references',()=>{
+ const w={...world,graph:{nodes:[{id:'private1',title:'UI',kind:'Interface',detail:''},{id:'private2',title:'API',kind:'Service',detail:''}],edges:[{from:'private1',to:'private2',label:'HTTP'}]},repository:{name:'owner/repo',branch:'main',language:'JS',structure:{commit:'a'.repeat(40),scannedAt:'2026-01-01',partial:false,paths:['src/app.js']}}};
+ const base=JSON.parse(composeContext(w,{...options,format:'json'}));assert.equal(base.architecture,undefined);assert.equal(base.repository,undefined);
+ const out=JSON.parse(composeContext(w,{...options,format:'json',includeArchitecture:true,includeRepository:true}));
+ assert.deepEqual(out.architecture.connections,[{from:'n1',to:'n2',label:'HTTP'}]);assert.equal(out.repository.recordedPaths,1);assert.equal(out.repository.revision,'a'.repeat(40));assert.ok(!JSON.stringify(out).includes('private1'));
+ assert.match(composeContext(w,{...options,includeArchitecture:true}),/Architecture \(user-maintained\)/);
+ assert.throws(()=>composeContext(w,{...options,includeArchitecture:'true'}));
+});
+test('folder suggestions are bounded, exclude hidden and existing nodes, and infer no connections',()=>{
+ const repository={structure:{paths:['src/a.js','src/b.js','docs/readme.md','.github/ci.yml','README.md','tests/a.js']}};
+ const result=repositoryFolderSuggestions(repository,{nodes:[{title:'docs'}]});
+ assert.deepEqual(result.map(x=>x.title),['src','tests']);assert.match(result[0].detail,/2 recorded files/);assert.equal(result[0].connections,undefined);
+ assert.deepEqual(repositoryFolderSuggestions(null,{}),[]);
+});
