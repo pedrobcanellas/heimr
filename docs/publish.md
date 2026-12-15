@@ -1,19 +1,16 @@
-# Publication checklist
+# Publication and verification
 
-1. Confirm the name Heimr and the legal right to license the code and assets. MIT is approved and the canonical license is in the root LICENSE file. Existing uses of Heimr mean trademark availability has not been established.
-2. Create a repository in your GitHub account (initially private if possible) and extract the source package. Do not upload personal backups or unrelated files. The `example-workspace.json` included here is synthetic sample data.
-3. Run `npm test`, `npm run build`, and `npm run build:site`. Run the browser checks in the Verify workflow. Resolve all failures, especially the native IndexedDB tests, before publishing a stable release.
-4. Push the project. For an empty remote repository, replace OWNER and REPOSITORY with your own values:
+Heimr is a public MIT-licensed beta hosted at https://pedrobcanellas.github.io/heimr/. Commercial name clearance is still pending.
 
-   ```sh
-   git init -b main
-   git add .
-   git commit -m "Prepare Heimr release candidate"
-   git remote add origin https://github.com/OWNER/REPOSITORY.git
-   git push -u origin main
-   ```
+## Routine updates
 
-5. When approved, make the repository public. Configure Settings → Pages → Build and deployment → Source: GitHub Actions. Run the **Publish Heimr** workflow manually. The deployment uses only `dist/` and does not upload saved browser data. GitHub Pages availability depends on repository visibility and plan.
-6. Verify the published URL, persistence after reload, two tabs, backup and recovery, real GitHub repository lookup, mobile and accessibility. Confirm release notes and tag `v1.0.0` only after sign-off.
+1. Develop changes on a branch. Do not include personal workspace backups, credentials or unrelated files.
+2. Open a pull request and require successful unit, build and browser verification before merging. Review data compatibility, privacy and UI behavior.
+3. Merge the verified change into main. The **Publish Heimr** workflow runs automatically on main pushes. Its reusable verification job must succeed before build and deployment. Only the generated dist/ directory is published.
+4. Check the publication run for success and verify the hosted product. A failed verification or build prevents deployment. A failed deployment must be investigated before claiming the update is live.
 
-The source repository has been created and populated. Public deployment and domain purchase remain pending. A static local server is enough to evaluate the product before publication.
+Manual dispatch on main remains available for recovery. Deployment from other branches is skipped. The Pages environment must remain configured for GitHub Actions; any environment approval rules still apply.
+
+## Release quality
+
+Before promoting a beta to stable, manually verify the published site, persistence after reload, two-tab conflicts, backup and recovery, live public GitHub repository lookup, mobile use and accessibility. Keep release notes accurate and do not claim certification or a security audit. See [release verification](release-verification.md).

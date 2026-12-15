@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0-beta.1
+
+- Add an editable example World based on Heimr itself, without replacing existing projects.
+- Add optional Help & feedback, getting-started instructions and a public GitHub Issues link with privacy and backup guidance.
+- Publish main automatically after the complete verification workflow passes; keep manual dispatch available on main.
+
 ## 2.0.0-beta.1 (release candidate)
 
 - Searchable repository paths, explicit source file capture at pinned revisions, and project memory.

@@ -66,4 +66,4 @@ Set `CHROMIUM_PATH` to use a system Chromium. See [release verification](docs/re
 
 ## Release status
 
-2.0.0-beta.1 — release candidate. Live GitHub API integration and final site review remain manual checks. GitHub Actions verification and a manual GitHub Pages deployment workflow are included. See [publication](docs/publish.md). The public beta is hosted at https://pedrobcanellas.github.io/heimr/. Commercial name clearance remains pending. The source code is available under the [MIT license](LICENSE).
+2.1.0-beta.1 — beta release. Live GitHub API integration and final site review remain manual checks. GitHub Actions automatically verifies and publishes main; failed verification blocks deployment. Manual workflow dispatch on main remains available. See [publication](docs/publish.md). The public beta is hosted at https://pedrobcanellas.github.io/heimr/. Commercial name clearance remains pending. The source code is available under the [MIT license](LICENSE).
