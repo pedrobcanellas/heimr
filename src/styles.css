@@ -110,3 +110,6 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain;scrollbar-widt
 #export-budget-status.over-budget{color:var(--danger)}
 
 .folder-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.export-destinations{font-size:12px;border-top:1px solid var(--border);padding-top:12px;line-height:1.6}.export-destinations .actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}.export-destinations a{color:var(--accent)}.export-destinations a:hover{text-decoration:underline}
+
+/* Optional first-use example, using the existing button system. */
+.demo-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.home-empty .demo-note{font-size:12px;margin:12px 0 0;max-width:350px}

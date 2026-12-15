@@ -23,3 +23,7 @@ The approved RC.6 timings and the existing landing page, About dialog, workspace
 ## Release gate
 
 Keep the version marked as a release candidate until native storage, public GitHub lookup, publication, license and end-user testing are confirmed. See `publish.md`.
+
+## 2.0.0-beta.1 — published beta update
+
+The historical RC.8 notes above are retained for reference. For 2.0, GitHub Actions runs [#27](https://github.com/pedrobcanellas/heimr/actions/runs/48550277325) and [#28](https://github.com/pedrobcanellas/heimr/actions/runs/48550287447) passed, including 47 unit tests, 12 browser suites, native IndexedDB migration and reload, backup rejection, context filtering and structured handoff. Main verification [#29](https://github.com/pedrobcanellas/heimr/actions/runs/48551477837) and Pages [publication #4](https://github.com/pedrobcanellas/heimr/actions/runs/48551588198) succeeded. MIT licensing and the public repository are in place. This is not a production usability or security audit: live GitHub API, manual hosted-site checks, assistive technology, physical touch, data eviction, and commercial name clearance remain outstanding.

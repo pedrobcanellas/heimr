@@ -14,7 +14,7 @@ Requires Node.js 20 or newer. No runtime dependencies or account required.
 npm start
 ```
 
-Open http://localhost:4173. Alternatively open `heimr.html` directly; browser previews and file origins may restrict persistence, clipboard or downloads. Prefer the local server for normal use. Import `example-workspace.json` to explore a sample project.
+Open http://localhost:4173. Alternatively open `heimr.html` directly; browser previews and file origins may restrict persistence, clipboard or downloads. Prefer the local server for normal use. Choose **Explore example** on the Worlds page to create a separate, editable World of Heimr itself (existing worlds are preserved). The same curated example is available in `example-workspace.json`. Importing that file through workspace restore replaces the workspace, so back up first; use Explore example to add a copy instead.
 
 ## Features
 
@@ -58,6 +58,7 @@ python tests/repository-browser.py
 python tests/memory-browser.py
 python tests/context-builder-browser.py
 python tests/handoff-browser.py
+python tests/demo-browser.py
 ```
 
 Set `CHROMIUM_PATH` to use a system Chromium. See [release verification](docs/release-verification.md) and [contributing](CONTRIBUTING.md).
