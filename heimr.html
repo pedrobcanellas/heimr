@@ -110,6 +110,9 @@ dialog{max-height:calc(100dvh - 28px);overscroll-behavior:contain;scrollbar-widt
 #export-budget-status.over-budget{color:var(--danger)}
 
 .folder-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.export-destinations{font-size:12px;border-top:1px solid var(--border);padding-top:12px;line-height:1.6}.export-destinations .actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}.export-destinations a{color:var(--accent)}.export-destinations a:hover{text-decoration:underline}
+
+/* Optional first-use example, using the existing button system. */
+.demo-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}.home-empty .demo-note{font-size:12px;margin:12px 0 0;max-width:350px}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="mark" viewBox="0 0 32 32"><path d="M7 27V5M25 27V5M7 22 25 10M7 10 16 16" fill="none" stroke="currentColor" stroke-width="3.4"/></symbol><symbol id="world" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9h17M9 9v11.5"/></symbol><symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol><symbol id="decision" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 12l2 2 4-5"/></symbol><symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></symbol><symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol><symbol id="edit" viewBox="0 0 24 24"><path d="m4 16 12-12 4 4L8 20H4zM13 7l4 4"/></symbol><symbol id="grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/></symbol><symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol></svg>
 <div id="intro" inert aria-busy="true" class="intro-page">
@@ -277,6 +280,7 @@ function kindCheck(kind) {if (!['context','decisions','memory'].includes(kind)) 
 function change(state, action) {
   const next = structuredClone(state);
   const now = date();
+  if(action.type==='create-demo'){next.worlds.unshift(newDemoWorld());return next;}
   if (action.type === 'create-world') {
     next.worlds.unshift({id:id(), ...worldFields(action.fields), createdAt:now, updatedAt:now, context:[], decisions:[], memory:[], ...blankExtras()});
     return next;
@@ -326,6 +330,295 @@ function search(state, query) {
   ]);
 }
 function exportWorld(w){return [`# ${w.name}`,w.summary,`Status: ${w.status}`,`Stack: ${w.stack||'Not specified'}`,'## Context',...w.context.flatMap(e=>[`### ${e.title}`,e.body]),'## Decisions',...w.decisions.flatMap(e=>[`### ${e.title}`,e.body]),...((w.memory??[]).length?['## Project memory',...w.memory.flatMap(e=>[`### ${e.title}`,e.body])]:[])].join('\n\n')+'\n';}
+
+// Curated public example. Keep example-workspace.json in sync (tested).
+const DEMO_WORKSPACE = {
+  "version": 1,
+  "worlds": [
+    {
+      "id": "demo-heimr",
+      "name": "Heimr — Example",
+      "summary": "Explore the real design of Heimr 2.0 beta: a local-first workspace for software knowledge, decisions, architecture and AI session continuity. This is a curated, editable example, not a live snapshot of the repository.",
+      "stack": "JavaScript, HTML, CSS, IndexedDB, Node.js, Playwright",
+      "status": "In progress",
+      "createdAt": "2026-12-15T00:00:00.000Z",
+      "updatedAt": "2026-12-15T00:00:00.000Z",
+      "context": [
+        {
+          "id": "demo-ctx-product",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Product and boundaries",
+          "body": "Heimr keeps project knowledge in Worlds. Users record context, technical decisions and session memory; assemble a reviewed context packet; and copy or download it for another tool. No account, runtime dependencies, automatic AI requests or cloud sync. Public repository: https://github.com/pedrobcanellas/heimr"
+        },
+        {
+          "id": "demo-ctx-modules",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Source modules",
+          "body": "src/app.mjs controls the interface; src/model.mjs validates and changes the workspace; src/workspace.mjs manages profiles, repository metadata and architecture; src/context.mjs composes selected exports; src/storage.mjs implements transactional IndexedDB; src/motion.mjs controls transitions and reordering; src/styles.css defines the visual system."
+        },
+        {
+          "id": "demo-ctx-interface",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Interface standards",
+          "body": "Keep the neutral design, readable typography and restrained blue accent. Use clear navigation, deliberate transitions, keyboard access and reduced motion. Avoid labels that do not help the task. Preserve light and dark themes."
+        },
+        {
+          "id": "demo-ctx-repo",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Repository workflow",
+          "body": "Link a public GitHub repository, scan a bounded list of paths at a pinned revision, filter files, then explicitly review and import selected UTF-8 files. Imported notes remain local. Folder suggestions are candidates, not inferred architecture or dependencies."
+        },
+        {
+          "id": "demo-ctx-context",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Context export workflow",
+          "body": "Select overview, context, decisions, memory and optional architecture/repository metadata. Preview Markdown or JSON before copying or downloading. Search filters do not remove selected content. Character and byte counts are exact; budgets are advisory, not token counts."
+        }
+      ],
+      "decisions": [
+        {
+          "id": "demo-dec-local",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Keep storage local-first",
+          "body": "Prefer IndexedDB transactions with stale-write protection. Keep the legacy LocalStorage snapshot for recovery, and use limited or temporary storage only with visible restrictions. No silent fallback after a known migration. Export backups before browser or origin changes."
+        },
+        {
+          "id": "demo-dec-ai",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Require explicit AI transfer",
+          "body": "Do not send project information automatically to external AI services. The user chooses what is exported and transfers it manually. Do not store credentials or secrets; browser data is not encrypted by Heimr."
+        },
+        {
+          "id": "demo-dec-build",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Keep the static deployment",
+          "body": "Serve native browser modules and generate a standalone HTML build for preview. GitHub Actions verifies tests and generated HTML before the manual Pages publication. No server-side runtime is required."
+        },
+        {
+          "id": "demo-dec-architecture",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Keep architecture user-maintained",
+          "body": "Nodes and connections are intentionally edited by the user. Folder suggestions can speed up entry, but they are not evidence of dependencies. Architecture export uses packet-local references."
+        }
+      ],
+      "memory": [
+        {
+          "id": "demo-mem-release",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "2.0 beta release",
+          "body": "## Completed / progress\nContext Builder, structured handoff and optional architecture export integrated into the main branch. GitHub Actions confirmed publication run #4 for commit a5635a40.\n\n## Verification\n47 unit tests and 12 browser suites passed in candidate CI; post-merge and deployment workflows succeeded.\n\n## Open issues\nLive public GitHub API checks, production walkthrough and commercial name clearance remain manual checks.\n\n## Next steps\nValidate real user flows and improve the first-use experience."
+        },
+        {
+          "id": "demo-mem-backup",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Storage verification",
+          "body": "Native IndexedDB migration, reload and two-tab conflict checks passed in CI. Invalid backups were rejected without replacing saved data. Real device and browser eviction behavior still needs broader testing."
+        },
+        {
+          "id": "demo-mem-roadmap",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "title": "Next development cycle",
+          "body": "Proposed priorities: improve onboarding, collect actionable feedback, and assess local context recommendations. Direct AI-provider APIs and automatic dependency analysis are not part of 2.0."
+        }
+      ],
+      "profiles": [
+        {
+          "id": "demo-profile-ui",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "name": "Frontend review",
+          "includeOverview": true,
+          "includeArchitecture": false,
+          "includeRepository": false,
+          "contextIds": [
+            "demo-ctx-interface",
+            "demo-ctx-modules"
+          ],
+          "decisionIds": [
+            "demo-dec-build"
+          ],
+          "memoryIds": [],
+          "task": "Review interface behavior, keyboard access and responsive layout without changing the visual identity.",
+          "format": "markdown"
+        },
+        {
+          "id": "demo-profile-storage",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "name": "Storage review",
+          "includeOverview": true,
+          "includeArchitecture": true,
+          "includeRepository": false,
+          "contextIds": [
+            "demo-ctx-modules"
+          ],
+          "decisionIds": [
+            "demo-dec-local",
+            "demo-dec-ai"
+          ],
+          "memoryIds": [
+            "demo-mem-backup"
+          ],
+          "task": "Review persistence, stale-write handling and backup compatibility.",
+          "format": "markdown"
+        },
+        {
+          "id": "demo-profile-handoff",
+          "createdAt": "2026-12-15T00:00:00.000Z",
+          "updatedAt": "2026-12-15T00:00:00.000Z",
+          "name": "Continue development",
+          "includeOverview": true,
+          "includeArchitecture": true,
+          "includeRepository": false,
+          "contextIds": [
+            "demo-ctx-product",
+            "demo-ctx-context"
+          ],
+          "decisionIds": [
+            "demo-dec-ai",
+            "demo-dec-architecture"
+          ],
+          "memoryIds": [
+            "demo-mem-release",
+            "demo-mem-roadmap"
+          ],
+          "task": "Continue from the verified release record. Identify one small improvement and propose tests before implementing.",
+          "format": "markdown"
+        }
+      ],
+      "repository": null,
+      "graph": {
+        "nodes": [
+          {
+            "id": "demo-node-ui",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "title": "Workspace UI",
+            "kind": "Interface",
+            "detail": "src/app.mjs — user actions, navigation and preview.",
+            "x": 35,
+            "y": 205
+          },
+          {
+            "id": "demo-node-model",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "title": "Domain model",
+            "kind": "Service",
+            "detail": "src/model.mjs + workspace.mjs — validation and immutable changes.",
+            "x": 305,
+            "y": 40
+          },
+          {
+            "id": "demo-node-context",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "title": "Context engine",
+            "kind": "Service",
+            "detail": "src/context.mjs — selected Markdown or JSON packet.",
+            "x": 305,
+            "y": 360
+          },
+          {
+            "id": "demo-node-storage",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "title": "Browser storage",
+            "kind": "Data",
+            "detail": "src/storage.mjs — IndexedDB transactions and migration.",
+            "x": 590,
+            "y": 40
+          },
+          {
+            "id": "demo-node-github",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "title": "GitHub API",
+            "kind": "External",
+            "detail": "Public repository metadata, paths and explicit file retrieval.",
+            "x": 590,
+            "y": 205
+          },
+          {
+            "id": "demo-node-ai",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "title": "External AI tools",
+            "kind": "External",
+            "detail": "Manual transfer of reviewed context; no automatic requests.",
+            "x": 590,
+            "y": 360
+          }
+        ],
+        "edges": [
+          {
+            "id": "demo-edge-model",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "from": "demo-node-ui",
+            "to": "demo-node-model",
+            "label": "Apply action"
+          },
+          {
+            "id": "demo-edge-storage",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "from": "demo-node-ui",
+            "to": "demo-node-storage",
+            "label": "Persist state"
+          },
+          {
+            "id": "demo-edge-context",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "from": "demo-node-ui",
+            "to": "demo-node-context",
+            "label": "Compose packet"
+          },
+          {
+            "id": "demo-edge-github",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "from": "demo-node-ui",
+            "to": "demo-node-github",
+            "label": "Explicit fetch"
+          },
+          {
+            "id": "demo-edge-ai",
+            "createdAt": "2026-12-15T00:00:00.000Z",
+            "updatedAt": "2026-12-15T00:00:00.000Z",
+            "from": "demo-node-context",
+            "to": "demo-node-ai",
+            "label": "Manual transfer"
+          }
+        ]
+      }
+    }
+  ]
+};
+function newDemoWorld(){
+  const w=parseState(JSON.stringify(DEMO_WORKSPACE)).worlds[0];
+  const all=[w,...w.context,...w.decisions,...w.memory,...w.profiles,...w.graph.nodes,...w.graph.edges];
+  const refs=new Map(all.map(item=>[item.id,id()]));
+  const now=date();
+  for(const item of all){item.id=refs.get(item.id);item.createdAt=now;item.updatedAt=now;}
+  for(const p of w.profiles)for(const key of ['contextIds','decisionIds','memoryIds'])p[key]=p[key].map(old=>refs.get(old));
+  for(const e of w.graph.edges){e.from=refs.get(e.from);e.to=refs.get(e.to);}
+  return w;
+}
+function exampleWorkspace(){return structuredClone(DEMO_WORKSPACE);}
 
 // Motion is optional: all state changes work with reduced motion enabled.
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -582,7 +875,11 @@ function render(){
  }else{content.innerHTML=markup;if(changed)enterView(content,18);}
  previousRoute=route;previousWorld=w?.id||null;previousTab=tab;
 }
-function renderHome(){const list=state.worlds.filter(w=>filter==='All'||w.status===filter).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));return `<div class="page-head"><h1>Worlds</h1>${state.worlds.length?btn(icon('plus')+' New world','new-world','primary'):''}</div>${state.worlds.length?`<div class="toolbar"><span class="muted">${list.length} ${list.length===1?'world':'worlds'}</span><select class="filter" id="status-filter" aria-label="Filter by status">${['All',...STATUSES].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select></div><table class="table"><thead><tr><th>Name</th><th>Status</th><th>Updated</th></tr></thead><tbody>${list.map(w=>`<tr><td><button data-action="open-world" data-id="${escape(w.id)}">${escape(w.name)}</button><span class="sub">${escape(w.stack)}</span></td><td>${status(w)}</td><td>${formatDate(w.updatedAt)}</td></tr>`).join('')}</tbody></table>${!list.length?'<p class="empty">No worlds match this filter.</p>':''}`:`<div class="home-empty"><div class="empty-symbol">${icon('world')}</div><h2>No worlds yet</h2><p>Create a world to keep a project’s context and decisions together.</p>${btn(icon('plus')+' Create world','new-world','primary')}</div>`}`;}
+async function createDemo(){
+  if(blocked){notify(loadError);return;}
+  try{const next=await persist({type:'create-demo'});go(next.worlds[0].id);$('#content').focus({preventScroll:true});notify(temporary?'Example created for this session':'Example world created');}catch(error){notify(error.message);}
+}
+function renderHome(){const list=state.worlds.filter(w=>filter==='All'||w.status===filter).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));return `<div class="page-head"><h1>Worlds</h1>${state.worlds.length?`<div class="actions">${btn('Explore example','create-demo')}${btn(icon('plus')+' New world','new-world','primary')}</div>`:''}</div>${state.worlds.length?`<div class="toolbar"><span class="muted">${list.length} ${list.length===1?'world':'worlds'}</span><select class="filter" id="status-filter" aria-label="Filter by status">${['All',...STATUSES].map(s=>`<option ${s===filter?'selected':''}>${s}</option>`).join('')}</select></div><table class="table"><thead><tr><th>Name</th><th>Status</th><th>Updated</th></tr></thead><tbody>${list.map(w=>`<tr><td><button data-action="open-world" data-id="${escape(w.id)}">${escape(w.name)}</button><span class="sub">${escape(w.stack)}</span></td><td>${status(w)}</td><td>${formatDate(w.updatedAt)}</td></tr>`).join('')}</tbody></table>${!list.length?'<p class="empty">No worlds match this filter.</p>':''}`:`<div class="home-empty"><div class="empty-symbol">${icon('world')}</div><h2>No worlds yet</h2><p>Create a world to keep a project’s context and decisions together.</p><div class="demo-actions">${btn(icon('plus')+' Create world','new-world','primary')}${btn('Explore example','create-demo')}</div><p class="demo-note muted">A ready-to-use example of Heimr itself, saved as a separate world.</p></div>`}`;}
 function renderWorld(w){return `<div class="page-head"><div><h1>${escape(w.name)}</h1><div style="margin-top:7px">${status(w)}</div></div><div class="actions">${btn(icon('download')+' Export context','export-world')}${btn(icon('edit')+' Edit','edit-world')}</div></div><nav class="tabs" aria-label="World sections">${['overview','context','decisions','memory','profiles','canvas','repository'].map(t=>`<button class="${t===tab?'active':''}" data-action="tab" data-tab="${t}" ${t===tab?'aria-current="page"':''}>${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</nav><div class="view-body">${tab==='overview'?`<div class="overview"><div><div class="section-title"><h2>Overview</h2></div><p class="summary ${w.summary?'':'muted'}">${escape(w.summary||'No description.')}</p><div class="section-gap"><div class="section-title"><h2>Context</h2><button class="quiet" data-action="tab" data-tab="context">View all</button></div>${w.context.length?w.context.slice(0,3).map(e=>`<div class="entry"><button class="quiet" data-action="jump" data-kind="context" data-id="${escape(e.id)}">${escape(e.title)}</button></div>`).join(''):'<button class="quiet empty-link" data-action="add-overview-entry" data-tab="context">Add context</button>'}</div><div class="section-gap"><div class="section-title"><h2>Decisions</h2><button class="quiet" data-action="tab" data-tab="decisions">View all</button></div>${w.decisions.length?w.decisions.slice(0,3).map(e=>`<div class="entry"><button class="quiet" data-action="jump" data-kind="decisions" data-id="${escape(e.id)}">${escape(e.title)}</button></div>`).join(''):'<button class="quiet empty-link" data-action="add-overview-entry" data-tab="decisions">Add a decision</button>'}</div></div><aside><h2>Details</h2>${[['Stack',w.stack||'—'],['Created',formatDate(w.createdAt)],['Updated',formatDate(w.updatedAt)]].map(([k,v])=>`<div class="detail"><span>${k}</span><span>${escape(v)}</span></div>`).join('')}<div class="section-gap"><button class="quiet delete" data-action="delete-world">Delete world</button></div></aside></div>`:tab==='profiles'?renderProfiles(w):tab==='canvas'?renderCanvas(w):tab==='repository'?renderRepository(w):renderEntries(w)}</div>`;}
 function renderEntries(w){const singular=({context:'context',decisions:'decision',memory:'memory entry'})[tab];return `<div class="section-title"><h2>${({context:'Context',decisions:'Decisions',memory:'Project memory'})[tab]}</h2><div class="actions">${tab==='memory'?btn('Record handoff','new-handoff'):''}${btn(icon('plus')+' New '+singular,'new-entry','primary')}</div></div>${w[tab].length?`<div class="entry-list">${w[tab].map(e=>`<article class="entry sortable-entry" data-entry-id="${escape(e.id)}" id="entry-${escape(e.id)}" tabindex="-1"><button class="drag-handle" aria-label="Reorder ${escape(e.title)}; use Up or Down arrow" title="Drag to reorder" ${w[tab].length<2?'disabled':''}>${icon('grip')}</button><div class="entry-body"><h3>${escape(e.title)}</h3><p>${escape(e.body)}</p><time datetime="${escape(tab==='memory'?e.createdAt:e.updatedAt)}">${formatDate(tab==='memory'?e.createdAt:e.updatedAt)}</time></div><div class="entry-actions">${tab==='memory'?btn('Prepare handoff','prepare-handoff','','data-id="'+escape(e.id)+'"'):''}<button class="quiet" data-action="edit-entry" data-id="${escape(e.id)}">Edit</button><button class="quiet delete" data-action="delete-entry" data-id="${escape(e.id)}">Delete</button></div></article>`).join('')}</div>`:`<p class="empty">${({context:'No context entries.',decisions:'No decisions yet.',memory:'No memory entries yet.'})[tab]}</p>`}`;}
 const field=(name,label,value,max,required=false,area=false)=>`<label class="field">${label}${area?`<textarea name="${name}" maxlength="${max}" ${required?'required':''}>${escape(value)}</textarea>`:`<input name="${name}" value="${escape(value)}" maxlength="${max}" ${required?'required':''}>`}</label>`;
@@ -672,7 +969,7 @@ $('#query').addEventListener('input',results);$('#query').addEventListener('keyd
 $('#results').addEventListener('keydown',e=>{const list=[...$('#results').querySelectorAll('button')],i=list.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(e.key==='ArrowUp'&&i===0)$('#query').focus();else list[(i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length]?.focus();}});
 document.addEventListener('keydown',e=>{if($('#intro').hidden&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}});
 document.addEventListener('change',e=>{if(e.target.id==='status-filter'){filter=e.target.value;render();$('#status-filter')?.focus();}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b||b.closest('dialog.closing'))return;e.preventDefault();if(saving)return;const a=b.dataset.action,id=b.dataset.id;switch(a){case'about':if(!document.querySelector('dialog[open]'))showLayer($('#about-dialog'));break;case'close-about':closeLayer($('#about-dialog'));break;case'welcome':if($('#about-dialog').open)closeLayer($('#about-dialog'),openWelcome);else openWelcome();break;case'welcome-start':finishWelcome(true);break;case'welcome-skip':finishWelcome();break;case'home':go();break;case'restore':$('#restore-file').click();break;case'cancel-restore':closeLayer($('#restore-dialog'));break;case'confirm-restore':restoreWorkspace();break;case'new-profile':openContextExport();break;case'use-profile':openContextExport(id);break;case'save-profile':saveProfile();break;case'delete-profile':case'delete-node':case'delete-edge':confirmExtraDelete(a,id);break;case'new-node':extraEdit('create-node');break;case'edit-node':extraEdit('edit-node',id);break;case'new-edge':extraEdit('create-edge');break;case'link-repo':extraEdit('set-repository');break;case'unlink-repo':confirmExtraDelete('set-repository');break;case'close-extra':closeLayer($('#extra-editor'));break;case'refresh-repo':refreshRepo();break;case'scan-repo':scanRepo();break;case'repo-to-context':repoToContext();break;case'repo-file-context':readRepoFile(b.dataset.path);break;case'open-world':go(id);break;case'new-world':edit('create-world');break;case'edit-world':edit('edit-world');break;case'add-overview-entry':tab=b.dataset.tab;render();edit('create-entry');break;case'new-handoff':recordHandoff();break;case'prepare-handoff':prepareHandoff(id);break;case'folder-node':draftFolderNode(b.dataset.folder);break;case'new-entry':edit('create-entry');break;case'edit-entry':edit('edit-entry',id);break;case'close-editor':closeLayer($('#editor'));break;case'delete-world':confirmDelete('delete-world');break;case'delete-entry':confirmDelete('delete-entry',id);break;case'cancel-delete':closeLayer($('#confirmation'));break;case'confirm-delete':try{await persist(pendingDelete);const type=pendingDelete.type;closeLayer($('#confirmation'),()=>{if(type==='delete-world')go();else render();});}catch(err){closeLayer($('#confirmation'));notify(err.message);}break;case'tab':tab=b.dataset.tab;render();document.querySelector(`.tabs [data-tab="${tab}"]`)?.focus();break;case'jump':jump(b.dataset.kind,id);break;case'search':openSearch();break;case'close-search':closeLayer($('#palette'));break;case'new-from-search':closeLayer($('#palette'),()=>edit('create-world'));break;case'result':closeLayer($('#palette'),()=>{go(b.dataset.world,b.dataset.kind);if(id)jump(b.dataset.kind,id);});break;case'theme':document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('heimr.theme',document.documentElement.dataset.theme);}catch{notify('Theme preference could not be saved.');}render();break;case'export-world':openContextExport();break;case'close-export':closeLayer($('#context-export'));break;case'copy-context':copyContext();break;case'download-context':downloadContext();break;case'backup':{if(blocked){if(rawWorkspace!==null){download('heimr-recovery.json',rawWorkspace,'application/json');notify('Original workspace exported for recovery');}else notify(loadError);break;}download('heimr-workspace.json',JSON.stringify(state),'application/json');break;}}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b||b.closest('dialog.closing'))return;e.preventDefault();if(saving)return;const a=b.dataset.action,id=b.dataset.id;switch(a){case'about':if(!document.querySelector('dialog[open]'))showLayer($('#about-dialog'));break;case'close-about':closeLayer($('#about-dialog'));break;case'welcome':if($('#about-dialog').open)closeLayer($('#about-dialog'),openWelcome);else openWelcome();break;case'welcome-start':finishWelcome(true);break;case'welcome-skip':finishWelcome();break;case'home':go();break;case'restore':$('#restore-file').click();break;case'cancel-restore':closeLayer($('#restore-dialog'));break;case'confirm-restore':restoreWorkspace();break;case'new-profile':openContextExport();break;case'use-profile':openContextExport(id);break;case'save-profile':saveProfile();break;case'delete-profile':case'delete-node':case'delete-edge':confirmExtraDelete(a,id);break;case'new-node':extraEdit('create-node');break;case'edit-node':extraEdit('edit-node',id);break;case'new-edge':extraEdit('create-edge');break;case'link-repo':extraEdit('set-repository');break;case'unlink-repo':confirmExtraDelete('set-repository');break;case'close-extra':closeLayer($('#extra-editor'));break;case'refresh-repo':refreshRepo();break;case'scan-repo':scanRepo();break;case'repo-to-context':repoToContext();break;case'repo-file-context':readRepoFile(b.dataset.path);break;case'open-world':go(id);break;case'create-demo':await createDemo();break;case'new-world':edit('create-world');break;case'edit-world':edit('edit-world');break;case'add-overview-entry':tab=b.dataset.tab;render();edit('create-entry');break;case'new-handoff':recordHandoff();break;case'prepare-handoff':prepareHandoff(id);break;case'folder-node':draftFolderNode(b.dataset.folder);break;case'new-entry':edit('create-entry');break;case'edit-entry':edit('edit-entry',id);break;case'close-editor':closeLayer($('#editor'));break;case'delete-world':confirmDelete('delete-world');break;case'delete-entry':confirmDelete('delete-entry',id);break;case'cancel-delete':closeLayer($('#confirmation'));break;case'confirm-delete':try{await persist(pendingDelete);const type=pendingDelete.type;closeLayer($('#confirmation'),()=>{if(type==='delete-world')go();else render();});}catch(err){closeLayer($('#confirmation'));notify(err.message);}break;case'tab':tab=b.dataset.tab;render();document.querySelector(`.tabs [data-tab="${tab}"]`)?.focus();break;case'jump':jump(b.dataset.kind,id);break;case'search':openSearch();break;case'close-search':closeLayer($('#palette'));break;case'new-from-search':closeLayer($('#palette'),()=>edit('create-world'));break;case'result':closeLayer($('#palette'),()=>{go(b.dataset.world,b.dataset.kind);if(id)jump(b.dataset.kind,id);});break;case'theme':document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('heimr.theme',document.documentElement.dataset.theme);}catch{notify('Theme preference could not be saved.');}render();break;case'export-world':openContextExport();break;case'close-export':closeLayer($('#context-export'));break;case'copy-context':copyContext();break;case'download-context':downloadContext();break;case'backup':{if(blocked){if(rawWorkspace!==null){download('heimr-recovery.json',rawWorkspace,'application/json');notify('Original workspace exported for recovery');}else notify(loadError);break;}download('heimr-workspace.json',JSON.stringify(state),'application/json');break;}}});
 window.addEventListener('storage',e=>{if(!database&&!temporary&&(e.key===KEY||e.key===null)){try{const latest=localStorage.getItem(KEY);if(latest===rawWorkspace)return;storageConflict=true;notify(CONFLICT);$('#save-state').textContent='Reload to save';}catch{notify('Workspace storage is unavailable.');}}});
 for(const dialog of document.querySelectorAll('dialog')){dialog.addEventListener('cancel',e=>{if(saving){e.preventDefault();e.stopImmediatePropagation();}});installLayerEvents(dialog);}
 const reorder=createReorderController({root:$('#content'),announce:msg=>{$('#reorder-status').textContent=msg;},commit:async (ids,id,dy)=>{
